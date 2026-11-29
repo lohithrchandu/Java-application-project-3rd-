@@ -243,10 +243,10 @@ java -cp out Main
 
 ## Component owners
 
-- **Allocation** — allocation strategies, `AllocationService`, and `DistanceCalculator`: [team member name]
-- **Fees** — fee strategies and `DeliveryFeeCalculator`: [team member name]
-- **Order management** — `OrderService` and order lifecycle transitions: [team member name]
-- **Integration** — shared models, time providers, reassignment, delays, partner registry, and `Main`: [team member name]
+- **Allocation** — allocation strategies, `AllocationService`, and `DistanceCalculator`: [Lohith r chandu]
+- **Fees** — fee strategies and `DeliveryFeeCalculator`: [M Laxmi]
+- **Order management** — `OrderService` and order lifecycle transitions: [huda shareef]
+- **Integration** — shared models, time providers, reassignment, delays, partner registry, and `Main`: [Lohith r chandu]
 
 ## Assumptions and known limitations
 
