@@ -258,3 +258,7 @@ java -cp out Main
 ## Credits
 
 Built by a team of three-> Hudaa, Laxmi Manvi, Lohith. The fee and order-management parts were adapted from the teammates' original submissions into the shared model. No external base repository was used.
+
+
+### Contributor
+Huda Shareef 
