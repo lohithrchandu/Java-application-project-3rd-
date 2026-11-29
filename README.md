@@ -245,7 +245,7 @@ java -cp out Main
 
 - **Allocation** — allocation strategies, `AllocationService`, and `DistanceCalculator`: [Lohith r chandu]
 - **Fees** — fee strategies and `DeliveryFeeCalculator`: [M Laxmi]
-- **Order management** — `OrderService` and order lifecycle transitions: [huda shareef]
+- **Order management** — `OrderService` and order lifecycle transitions: [Huda shareef]
 - **Integration** — shared models, time providers, reassignment, delays, partner registry, and `Main`: [Lohith r chandu]
 
 ## Assumptions and known limitations
@@ -257,4 +257,4 @@ java -cp out Main
 
 ## Credits
 
-Built by a team of three. The fee and order-management parts were adapted from the teammates' original submissions into the shared model. No external base repository was used.
+Built by a team of three-> Hudaa, Laxmi Manvi, Lohith. The fee and order-management parts were adapted from the teammates' original submissions into the shared model. No external base repository was used.
