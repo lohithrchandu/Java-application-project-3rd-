@@ -262,3 +262,26 @@ Built by a team of three-> Hudaa, Laxmi Manvi, Lohith. The fee and order-managem
 
 ### Contributor
 Huda Shareef 
+
+## Frontend
+
+The React 19 + Vite frontend is in `frontend/`. It uses React Router for role-aware routes and lazy-loaded role dashboards. Shared UI components live in `frontend/src/shared/`, feature screens in `frontend/src/features/`, API requests in `frontend/src/shared/api.js`, and design tokens in `frontend/src/styles/tokens.css`.
+
+### Run and test
+
+From the `frontend/` directory:
+
+```powershell
+npm install
+npm run dev
+npm run build
+npm run test
+```
+
+Set `VITE_API_URL` to the compatible Spring Boot API base URL, for example `http://localhost:8080/api`. The API must be running for registration and data-backed screens to work; the Java console app in this repository does not provide these HTTP endpoints. The frontend derives its WebSocket URL from `VITE_API_URL`. Payment credentials stay on the backend.
+
+The development-only shared-component preview is at `/__dev/components`.
+
+Feature pages pass API data down to shared components as props and handle user actions through callbacks. Shared toast state uses context; `useApiResource` manages API requests and `useOrderTracking` owns WebSocket subscriptions and cleanup. Status labels and INR/date formatting are centralized in `shared/lib/domain.js`.
+
+Restaurant order queues/history, partner order-progress actions, and admin customer/order/payment lists are not exposed by the current API. The frontend marks those features unavailable rather than showing fabricated records. The cart API cannot decrement an item without removing the whole line.

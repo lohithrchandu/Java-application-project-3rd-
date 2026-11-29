@@ -1,0 +1,163 @@
+.restaurant-manage-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.profile-monogram,
+.menu-thumb {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: #70452f;
+  background: #f1e2d4;
+  font-weight: 800;
+}
+
+.manage-copy {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.manage-copy h2,
+.manage-copy span {
+  margin: 0;
+}
+
+.availability-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.availability-toggle input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-success);
+}
+
+.feature-tabs {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.feature-tabs a {
+  padding: var(--space-3) var(--space-2);
+  color: var(--color-muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.feature-tabs a[aria-current="page"] {
+  border-bottom: 3px solid var(--color-accent);
+  color: var(--color-accent-hover);
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+}
+
+.dashboard-stats .card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dashboard-stats strong {
+  font-size: var(--text-2xl);
+}
+
+.unavailable-panel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  background: #f8f6f0;
+}
+
+.unavailable-panel h2 {
+  margin-top: var(--space-2);
+}
+
+.inline-form,
+.add-menu-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.onboarding-panel {
+  display: grid;
+  max-width: 52rem;
+  gap: var(--space-3);
+}
+
+.menu-manager {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.menu-manager .section-heading {
+  margin-bottom: 0;
+}
+
+.menu-table {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.menu-row {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr) minmax(8rem, 0.6fr) repeat(3, auto);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.menu-row-name {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.menu-row .form-field {
+  min-width: 8rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 900px) {
+  .menu-row {
+    grid-template-columns: auto minmax(7rem, 1fr) minmax(7rem, 0.6fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .restaurant-manage-card,
+  .unavailable-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .menu-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .menu-row > *:not(.menu-thumb):not(.menu-row-name) {
+    grid-column: 2;
+  }
+}

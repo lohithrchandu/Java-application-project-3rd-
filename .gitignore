@@ -1,5 +1,12 @@
-out/
-lib/
+/out/
+/lib/
 *.class
 *.pdf
-incoming/
+/incoming/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+.env
+.env.*
+!.env.example

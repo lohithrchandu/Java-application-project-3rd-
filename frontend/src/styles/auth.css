@@ -1,0 +1,247 @@
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 1fr) minmax(24rem, 1fr);
+  background: var(--color-surface);
+}
+
+.auth-art {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(2rem, 6vw, 5rem);
+  background: #f2e8d9;
+}
+
+.auth-brand,
+.mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-ink);
+  font-weight: 850;
+  text-decoration: none;
+}
+
+.auth-brand {
+  font-size: var(--text-xl);
+}
+
+.brand-mark {
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: white;
+  background: var(--color-accent);
+  font-size: 1.35rem;
+  font-weight: 850;
+}
+
+.auth-art-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+}
+
+.auth-art-copy h1 {
+  margin: var(--space-4) 0;
+  font-size: clamp(3rem, 6vw, 5.75rem);
+}
+
+.auth-art-copy h1 em {
+  color: var(--color-accent);
+  font-style: normal;
+}
+
+.auth-art-copy p {
+  max-width: 24rem;
+  color: #45463f;
+  font-size: var(--text-lg);
+}
+
+.food-orbits {
+  position: absolute;
+  inset: 20% 5% 10% 45%;
+  pointer-events: none;
+}
+
+.food-orbits span {
+  position: absolute;
+  display: grid;
+  width: clamp(4.5rem, 10vw, 9rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #f9d879;
+  box-shadow: var(--shadow-popover);
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+
+.food-orbits span:nth-child(1) {
+  top: 4%;
+  right: 8%;
+}
+
+.food-orbits span:nth-child(2) {
+  right: 35%;
+  bottom: 8%;
+  background: #dce7b6;
+}
+
+.food-orbits span:nth-child(3) {
+  right: 0;
+  bottom: 22%;
+  background: #f7a28b;
+}
+
+.auth-art-foot,
+.auth-copyright {
+  margin: 0;
+  color: #545148;
+  font-size: var(--text-xs);
+}
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.auth-panel-top {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+.secure-label {
+  color: var(--color-success);
+  font-size: var(--text-xs);
+  font-weight: 650;
+}
+
+.auth-form-wrap {
+  width: min(100%, 27rem);
+  margin: var(--space-8) auto;
+}
+
+.auth-form-wrap h2 {
+  margin-top: var(--space-3);
+  font-size: var(--text-2xl);
+}
+
+.account-type {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-soft);
+}
+
+.account-type button,
+.auth-switch button {
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.account-type button {
+  min-height: 2.75rem;
+  padding: var(--space-2);
+}
+
+.account-type button.selected {
+  color: var(--color-accent-hover);
+  background: var(--color-surface);
+  font-weight: 750;
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.coordinate-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.form-error {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.auth-switch {
+  margin-top: var(--space-6);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.auth-switch button {
+  margin-left: var(--space-2);
+  color: var(--color-accent-hover);
+  font-weight: 750;
+}
+
+.auth-copyright {
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .auth-page {
+    display: block;
+  }
+
+  .auth-art {
+    display: none;
+  }
+
+  .auth-panel {
+    min-height: 100vh;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+
+  .auth-panel-top {
+    justify-content: space-between;
+  }
+
+  .mobile-brand {
+    display: inline-flex;
+  }
+
+  .auth-form-wrap {
+    margin: var(--space-12) auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-panel {
+    padding-inline: var(--space-3);
+  }
+
+  .account-type button {
+    padding-inline: var(--space-1);
+    font-size: var(--text-xs);
+  }
+}
