@@ -339,6 +339,6 @@ Restaurant order queues/history, partner order-progress actions, and admin custo
 
 
 Contributors of this project are 
-Lohith R
-Huda Shareef I
+Lohith R, 
+Huda Shareef I, 
 Laxmi Manvi
