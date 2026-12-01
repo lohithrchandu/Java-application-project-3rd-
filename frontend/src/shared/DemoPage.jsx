@@ -35,12 +35,12 @@ export default function DemoPage() {
   return (
     <main className="demo-page">
       <span className="eyebrow">COMPONENT PREVIEW</span>
-      <h1>Gather design system</h1>
+      <h1>Mavio design system</h1>
       <p className="muted">Preview the shared building blocks used throughout the app.</p>
       <div className="demo-grid">
         <Card><h2>Buttons and badges</h2><Button>Primary action</Button> <Button variant="secondary">Secondary</Button><p><Badge tone="success">Available</Badge> <StatusBadge status="PICKED_UP" /></p></Card>
         <Card><h2>Data entry</h2><FormField label="Example field"><input id="demo-field" placeholder="Type here" /></FormField></Card>
-        <Card><h2>Identity and quantity</h2><Avatar name="Gather Kitchen" /><QuantityStepper value={2} onDecrease={() => {}} onIncrease={() => {}} /></Card>
+        <Card><h2>Identity and quantity</h2><Avatar name="Mavio Kitchen" /><QuantityStepper value={2} onDecrease={() => {}} onIncrease={() => {}} /></Card>
         <Card><h2>Loading and empty</h2><Skeleton lines={2} /><EmptyState title="No items yet">Your data will appear here.</EmptyState></Card>
         <Card><h2>Navigation</h2><Tabs label="Demo tabs" tabs={[{ label: 'One', value: 'one' }, { label: 'Two', value: 'two' }]} value="one" onChange={() => {}} /></Card>
         <Card><h2>Order progress</h2><Timeline status="ASSIGNED" /></Card>

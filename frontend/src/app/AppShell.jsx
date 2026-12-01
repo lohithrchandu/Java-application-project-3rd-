@@ -41,9 +41,9 @@ export default function AppShell({ session, onSignOut, children }) {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="sidebar-brand" href={navigation[0]?.path || '/login'} aria-label="Gather home">
-          <span className="brand-mark" aria-hidden="true">g</span>
-          <span>gather</span>
+        <a className="sidebar-brand" href={navigation[0]?.path || '/login'} aria-label="Mavio home">
+          <span className="brand-mark" aria-hidden="true">m</span>
+          <span>mavio</span>
           <small>FOOD, FOUND.</small>
         </a>
         <span className="workspace-label">WORKSPACE</span>
@@ -66,7 +66,7 @@ export default function AppShell({ session, onSignOut, children }) {
           <div className="help-card">
             <span className="help-spark" aria-hidden="true">✳</span>
             <strong>Good food has a way of bringing us together.</strong>
-            <small>Gather · Food, thoughtfully delivered</small>
+            <small>Mavio · Food, thoughtfully delivered</small>
           </div>
           <div className="side-user">
             <Avatar name={userName} />
@@ -82,7 +82,7 @@ export default function AppShell({ session, onSignOut, children }) {
         <header className="topbar">
           <div>
             <a className="mobile-brand" href={navigation[0]?.path || '/login'}>
-              <span className="brand-mark" aria-hidden="true">g</span> gather
+              <span className="brand-mark" aria-hidden="true">m</span> mavio
             </a>
             <span className="breadcrumb">{session.role.replace(/_/g, ' ')} <b>/</b> {pageTitle(location.pathname)}</span>
           </div>
@@ -95,7 +95,7 @@ export default function AppShell({ session, onSignOut, children }) {
         </header>
         {children}
         <footer className="app-footer">
-          <span>GATHER · GOOD FOOD, THOUGHTFULLY DELIVERED</span>
+          <span>MAVIO · GOOD FOOD, THOUGHTFULLY DELIVERED</span>
           <span>Food, found.</span>
         </footer>
       </main>

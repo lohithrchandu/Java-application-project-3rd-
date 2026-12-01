@@ -23,6 +23,7 @@ export default function PartnerPage() {
   }, []);
   const { data, setData, loading, error, reload } = useApiResource(loadPartnerData);
   const [busy, setBusy] = useState(false);
+  const [busyOrder, setBusyOrder] = useState('');
   const toast = useToast();
   const location = useLocation();
 
@@ -37,6 +38,20 @@ export default function PartnerPage() {
       toast(cause.message, 'error');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function updateOrderStatus(orderId, status) {
+    if (busyOrder) return;
+    setBusyOrder(orderId);
+    try {
+      const orders = await api.partnerOrderStatus(orderId, status);
+      setData((current) => ({ ...current, orders }));
+      toast(status === 'PICKED_UP' ? 'Pickup confirmed.' : 'Delivery completed.');
+    } catch (cause) {
+      toast(cause.message, 'error');
+    } finally {
+      setBusyOrder('');
     }
   }
 
@@ -64,22 +79,14 @@ export default function PartnerPage() {
       </nav>
       <Routes>
         <Route path="overview" element={
-          <PartnerOrders orders={activeOrders} title="Assigned deliveries" />
+          <PartnerOrders orders={activeOrders} title="Assigned deliveries" onTransition={updateOrderStatus} busyOrder={busyOrder} />
         } />
         <Route path="orders" element={
-          <PartnerOrders orders={data.orders} title="Delivery history" />
+          <PartnerOrders orders={data.orders} title="Delivery history" onTransition={updateOrderStatus} busyOrder={busyOrder} />
         } />
         <Route index element={<Navigate to="overview" replace />} />
         <Route path="*" element={<Navigate to="/app/partner/overview" replace />} />
       </Routes>
-      <Card className="unavailable-panel">
-        <div>
-          <span className="eyebrow">Order progress</span>
-          <h2>Pickup and delivery status actions are unavailable</h2>
-          <p className="muted">The backend currently has no endpoint for partners to update an order’s status.</p>
-        </div>
-        <StatusBadge status="OFFLINE" />
-      </Card>
     </section>
   );
 }
@@ -109,7 +116,7 @@ function PartnerProfile({ partner, busy, onAvailability }) {
   );
 }
 
-function PartnerOrders({ orders, title }) {
+function PartnerOrders({ orders, title, onTransition, busyOrder }) {
   return (
     <section className="partner-orders">
       <div className="section-heading"><h2>{title}</h2></div>
@@ -123,7 +130,28 @@ function PartnerOrders({ orders, title }) {
                 <p className="muted">Placed {formatDate(order.placedAt)}</p>
               </div>
               {['ASSIGNED', 'PICKED_UP', 'DELAYED'].includes(order.status)
-                ? <LocationShare orderId={order.id} />
+                ? (
+                  <div className="partner-order-actions">
+                    <LocationShare orderId={order.id} />
+                    {order.status === 'ASSIGNED' ? (
+                      <Button
+                        disabled={Boolean(busyOrder)}
+                        loading={busyOrder === order.id}
+                        onClick={() => onTransition(order.id, 'PICKED_UP')}
+                      >
+                        Confirm pickup
+                      </Button>
+                    ) : (
+                      <Button
+                        disabled={Boolean(busyOrder)}
+                        loading={busyOrder === order.id}
+                        onClick={() => onTransition(order.id, 'DELIVERED')}
+                      >
+                        Complete delivery
+                      </Button>
+                    )}
+                  </div>
+                )
                 : null}
             </Card>
           ))}

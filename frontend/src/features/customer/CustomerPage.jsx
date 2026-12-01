@@ -396,7 +396,7 @@ function AddressEditor({ address, busy, error, onError, onSave }) {
   function locate() {
     onError('');
     if (!navigator.geolocation) {
-      onError('Location is unavailable in this browser. You can enter coordinates manually.');
+      onError('Location services are unavailable in this browser. Enable location services to set a delivery pin.');
       return;
     }
     setLocationBusy(true);
@@ -411,8 +411,8 @@ function AddressEditor({ address, busy, error, onError, onSave }) {
       },
       (cause) => {
         onError(cause.code === 1
-          ? 'Location permission was denied. You can enter coordinates manually.'
-          : 'Could not read your location. You can enter coordinates manually.');
+          ? 'Location permission was denied. Allow location access to set a delivery pin.'
+          : 'Could not read your location. Check location services and try again.');
         setLocationBusy(false);
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
@@ -422,6 +422,10 @@ function AddressEditor({ address, busy, error, onError, onSave }) {
   async function submit(event) {
     event.preventDefault();
     onError('');
+    if (!draft.latitude || !draft.longitude) {
+      onError('Use “Set delivery location” before saving your address.');
+      return;
+    }
     try {
       await onSave({
         ...draft,
@@ -458,20 +462,11 @@ function AddressEditor({ address, busy, error, onError, onSave }) {
           </FormField>
         </div>
         <div className="address-pin-row">
-          <p>Map pin coordinates are required for delivery tracking.</p>
-          <Button type="button" variant="secondary" loading={locationBusy} onClick={locate}>Use current location</Button>
+          <p>{draft.latitude && draft.longitude
+            ? 'Delivery location captured.'
+            : 'Allow browser location access to calculate delivery distance. No coordinates need to be entered.'}</p>
+          <Button type="button" variant="secondary" loading={locationBusy} onClick={locate}>Set delivery location</Button>
         </div>
-        <details className="manual-pin">
-          <summary>Enter map coordinates manually</summary>
-          <div className="address-fields">
-            <FormField label="Latitude">
-              {({ id }) => <input id={id} name="latitude" type="number" min="-90" max="90" step="any" value={draft.latitude} onChange={update} required />}
-            </FormField>
-            <FormField label="Longitude">
-              {({ id }) => <input id={id} name="longitude" type="number" min="-180" max="180" step="any" value={draft.longitude} onChange={update} required />}
-            </FormField>
-          </div>
-        </details>
         {error ? <p className="field-error" role="alert">{error}</p> : null}
         <Button type="submit" loading={busy}>Save delivery address</Button>
       </form>
@@ -518,68 +513,7 @@ function CheckoutPage({ cart, address, loading, error, onRetry, onReload }) {
     try {
       const order = await api.checkout();
       dispatch({ type: 'CHECKOUT_READY', order });
-      if (order.paymentMode === 'LOCAL_SIMULATION') {
-        setLocalPaymentOpen(true);
-        return;
-      }
-
-      await loadRazorpay();
-      const widget = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: 'Gather',
-        description: `Food order ${order.orderNumber}`,
-        order_id: order.razorpayOrderId,
-        prefill: { email: localStorage.getItem('food_email') || '' },
-        theme: { color: '#a94426' },
-        handler: async (response) => {
-          dispatch({ type: 'PAYMENT_OPEN' });
-          try {
-            const payment = await api.verifyPayment(response);
-            dispatch({ type: 'BACKEND_CONFIRMED', payment });
-            if (payment.status === 'CAPTURED') {
-              toast(`Payment confirmed. Order ${order.orderNumber} is being prepared.`);
-              await refreshAfterPayment();
-            } else {
-              dispatch({ type: 'FAILED', message: 'Payment was not confirmed by the backend.' });
-            }
-          } catch (cause) {
-            dispatch({ type: 'FAILED', message: cause.message });
-          }
-        },
-        modal: {
-          ondismiss: async () => {
-            try {
-              await api.paymentFailure({
-                razorpayOrderId: order.razorpayOrderId,
-                errorCode: 'CHECKOUT_DISMISSED',
-                errorDescription: 'Customer closed the Razorpay checkout window.',
-              });
-              dispatch({ type: 'CANCELLED' });
-            } catch (cause) {
-              dispatch({ type: 'FAILED', message: `Checkout was closed; payment status could not be recorded: ${cause.message}` });
-            }
-          },
-        },
-      });
-      widget.on('payment.failed', async (event) => {
-        const failure = event.error || {};
-        const metadata = failure.metadata || {};
-        try {
-          await api.paymentFailure({
-            razorpayOrderId: metadata.order_id || order.razorpayOrderId,
-            razorpayPaymentId: metadata.payment_id,
-            errorCode: failure.code,
-            errorDescription: failure.description,
-          });
-          dispatch({ type: 'FAILED', message: failure.description || 'Payment failed. Your cart is still saved.' });
-        } catch (cause) {
-          dispatch({ type: 'FAILED', message: `Payment failed; the backend could not record the failure: ${cause.message}` });
-        }
-      });
-      dispatch({ type: 'PAYMENT_OPEN' });
-      widget.open();
+      setLocalPaymentOpen(true);
     } catch (cause) {
       dispatch({ type: 'FAILED', message: cause.message });
     } finally {
@@ -593,7 +527,7 @@ function CheckoutPage({ cart, address, loading, error, onRetry, onReload }) {
     dispatch({ type: 'PAYMENT_OPEN' });
     try {
       const payment = await api.simulatePayment({
-        providerOrderId: checkout.order.razorpayOrderId,
+        providerOrderId: checkout.order.providerOrderId,
         outcome,
       });
       if (payment.status === 'CAPTURED') {
@@ -784,29 +718,3 @@ function nameHue(name = '') {
   return Array.from(name).reduce((total, character) => total + character.charCodeAt(0), 0);
 }
 
-function loadRazorpay() {
-  if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[data-razorpay-checkout]');
-    if (existing) {
-      if (existing.dataset.loaded === 'true') return resolve();
-      if (existing.dataset.failed === 'true') return reject(new Error('Could not load Razorpay Checkout.'));
-      existing.addEventListener('load', resolve, { once: true });
-      existing.addEventListener('error', () => reject(new Error('Could not load Razorpay Checkout.')), { once: true });
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.dataset.razorpayCheckout = 'true';
-    script.onload = () => {
-      script.dataset.loaded = 'true';
-      resolve();
-    };
-    script.onerror = () => {
-      script.dataset.failed = 'true';
-      reject(new Error('Could not load Razorpay Checkout. Check your internet connection.'));
-    };
-    document.body.appendChild(script);
-  });
-}

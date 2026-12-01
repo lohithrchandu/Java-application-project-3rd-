@@ -1,68 +1,34 @@
-# Food Delivery Application
+# Mavio — Food Delivery Application
 
 ## Overview
 
-This Java 17 application models a food delivery service that assigns restaurant orders to delivery partners. It uses the Strategy pattern to switch delivery-fee and partner-allocation rules without changing the services that call them. A service layer coordinates order management, allocation, partner registration, reassignment, and delay handling, while `OrderService` enforces allowed status changes through a transition table. Services receive a clock through `TimeProvider`, allowing tests and the demo to use predictable simulated time.
+This project is a full-stack food-delivery demo: a Java 17 domain module, a
+Spring Boot REST/STOMP backend, and a React 19 + Vite frontend. The backend
+uses the existing domain for order lifecycle, distance/capacity/category-aware
+partner allocation, delivery-fee strategies, reassignment, and delay handling.
+The local payment flow is explicitly simulated; no real charge is made.
 
 ## Folder structure
 
 ```text
-src/
-|-- Main.java
-|-- allocation/
-|   |-- BalancedScoreAllocation.java
-|   |-- CapacityBasedAllocation.java
-|   |-- NearestPartnerAllocation.java
-|   `-- PartnerAllocationStrategy.java
-|-- enums/
-|   |-- OrderStatus.java
-|   `-- PartnerStatus.java
-|-- exceptions/
-|   |-- InvalidOrderStateException.java
-|   |-- NoPartnerAvailableException.java
-|   `-- OrderNotFoundException.java
-|-- fees/
-|   |-- DeliveryFeeStrategy.java
-|   |-- DistanceBasedFee.java
-|   |-- FlatRateFee.java
-|   |-- FreeAboveThresholdFee.java
-|   `-- PeakHourFee.java
-|-- models/
-|   |-- Customer.java
-|   |-- DeliveryPartner.java
-|   |-- Location.java
-|   |-- Order.java
-|   |-- PartnerCategory.java
-|   `-- Restaurant.java
-|-- services/
-|   |-- AllocationService.java
-|   |-- DelayMonitorService.java
-|   |-- DelayReport.java
-|   |-- DeliveryFeeCalculator.java
-|   |-- OrderService.java
-|   |-- PartnerService.java
-|   `-- ReassignmentService.java
-`-- utils/
-    |-- DistanceCalculator.java
-    |-- FakeTimeProvider.java
-    |-- SystemTimeProvider.java
-    `-- TimeProvider.java
-
-tests/
-|-- AllocationServiceTest.java
-|-- BalancedScoreAllocationTest.java
-|-- CapacityBasedAllocationTest.java
-|-- DelayMonitorServiceTest.java
-|-- FakeTimeProviderTest.java
-|-- FeeStrategyTest.java
-|-- IntegrationSmokeTest.java
-|-- MainDemoTest.java
-|-- ModelValidationTest.java
-|-- NearestPartnerAllocationTest.java
-|-- OrderServiceTest.java
-|-- OrderTest.java
-|-- PartnerServiceTest.java
-`-- ReassignmentServiceTest.java
+pom.xml
+|-- domain/
+|   |-- pom.xml
+|   |-- src/main/java/       Existing domain packages and console Main
+|   `-- src/test/java/       Existing JUnit 5 tests
+|-- backend/
+|   |-- pom.xml
+|   `-- src/main/java/com/gather/backend/
+|       |-- api/                  Auth and restaurant endpoints, DTOs, errors
+|       |-- auth/                 In-memory accounts, BCrypt, JWT
+|       |-- catalog/              In-memory demo restaurant data
+|       |-- BackendApplication.java
+|       `-- config/CorsConfiguration.java
+|-- frontend/                React 19 + Vite application
+|-- docs/api-contract.md     Frontend API contract and open questions
+|-- mvnw
+|-- mvnw.cmd
+`-- .mvn/wrapper/            Maven Wrapper configuration
 ```
 
 ## How the components connect
@@ -202,34 +168,115 @@ classDiagram
 
 ## Build, test, and run
 
-Install a JDK that includes Java 17 or newer. The sources are compiled to Java 17 bytecode. The project uses the JUnit Platform Console Standalone JAR to compile and run its JUnit 5 tests.
+Prerequisites: JDK 17 or newer and Node.js LTS with npm. The Maven Wrapper
+downloads Maven, so a separate Maven installation is not required. No database
+server is needed for the default H2 development database.
 
-If `lib\junit-console.jar` is missing, download it from the official Maven Central repository:
-
-```powershell
-New-Item -ItemType Directory -Force lib | Out-Null
-if (-not (Test-Path "lib\junit-console.jar")) {
-    Invoke-WebRequest `
-      -Uri "https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.10.2.jar" `
-      -OutFile "lib\junit-console.jar"
-}
-```
-
-From the project root, remove any old output, compile the application and tests, and run the complete test suite:
+From the repository root, run all domain/backend tests and package the app:
 
 ```powershell
-if (Test-Path out) { Remove-Item out -Recurse -Force }
-$src = Get-ChildItem src -Filter *.java -Recurse | ForEach-Object { $_.FullName }
-$tests = Get-ChildItem tests -Filter *.java -Recurse | ForEach-Object { $_.FullName }
-javac --release 17 -d out -cp lib\junit-console.jar $src $tests
-java -jar lib\junit-console.jar execute --class-path out --scan-class-path
+.\mvnw.cmd clean verify
 ```
 
-Run the demo:
+Start the backend from the repository root:
 
 ```powershell
-java -cp out Main
+.\mvnw.cmd -pl backend -am package
+java -jar backend\target\food-delivery-backend-1.0.0-SNAPSHOT.jar
+curl.exe http://localhost:8080/actuator/health
 ```
+
+In a second terminal, install frontend dependencies and start Vite:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open the Vite URL (normally `http://localhost:5173`). The frontend API base
+defaults to `http://localhost:8080/api`; set `VITE_API_URL` if the backend is
+elsewhere. The backend allows the Vite development origin on port 5173.
+
+The API contract, request/response shapes, and access rules are recorded in
+[docs/api-contract.md](docs/api-contract.md). Auth endpoints are public;
+server-side role and ownership checks protect all other routes. The restaurant
+demo account owns `R-BURGER`; a newly registered restaurant starts with no
+restaurant and can create one. Admin accounts are seeded and cannot be
+self-registered.
+
+The four demo accounts are:
+
+| Role | Email |
+|---|---|
+| Customer | `customer@gather.test` |
+| Restaurant | `restaurant@gather.test` |
+| Delivery partner | `partner@gather.test` |
+| Admin | `admin@gather.test` |
+
+Their local-development shared password is `GatherDemo123!`. Set
+`DEMO_ACCOUNT_PASSWORD` before the first run to change the seeded password.
+Passwords are stored as BCrypt hashes. Set `JWT_SECRET` to a private value of
+at least 32 bytes outside local development; `JWT_TTL_SECONDS` configures token
+lifetime. The fallback JWT secret and demo password are development-only.
+
+The default H2 database is file-backed at `./data/gather`; the folder is
+created on startup and ignored by git. Registered users, restaurant/catalog
+changes, carts, addresses, checkout/payment records, orders, partner states,
+strategies, and tracking paths survive a backend restart. The JPA adapter
+stores a serialized application snapshot in one row for this small,
+single-instance demo. The domain module defines a Spring-free repository port;
+for production/multiple instances, replace the snapshot store with normalized
+repositories and distributed concurrency control. Override the database with
+`DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`; a PostgreSQL JDBC
+driver is included. Each application mutation is serialized under a
+single-process service lock to prevent duplicate capacity claims.
+
+Customer address fields are text. To save an address, the customer explicitly
+requests browser geolocation to set a delivery pin and must allow the browser
+permission. The Bengaluru demo origin defaults to latitude `12.9716` and
+longitude `77.5946`; set `LOCATION_ORIGIN_LATITUDE` and
+`LOCATION_ORIGIN_LONGITUDE` to change it. Restaurant/partner x/y values are
+local-plane kilometers. Seeded menu items are available for customer ordering
+by default; restaurant accounts can change item availability in the menu studio.
+
+The backend and frontend share the same local-only simulated payment. Checkout
+amount is integer minor currency units; the system creates domain orders only
+after a simulated success. One multi-restaurant checkout creates one order per
+restaurant. The partner dashboard supports availability, pickup, delivery,
+and location sharing. The admin dashboard can inspect orders/payments and
+switch allocation/fee strategies. Delay monitoring runs on the configured
+interval (`DELAY_MONITOR_INTERVAL_MS`, default 60 seconds).
+
+Log in and use the returned Bearer token with curl from PowerShell:
+
+```powershell
+$login = curl.exe --% -sS -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"customer@gather.test\",\"password\":\"GatherDemo123!\"}"
+$token = ($login | ConvertFrom-Json).accessToken
+curl.exe http://localhost:8080/api/restaurants `
+  -H "Authorization: Bearer $token"
+curl.exe http://localhost:8080/api/restaurants/R-PIZZA/menu `
+  -H "Authorization: Bearer $token"
+```
+
+Try the backend health endpoint without starting the frontend:
+
+```powershell
+curl.exe http://localhost:8080/actuator/health
+```
+
+Run the existing Java console demo:
+
+```powershell
+.\mvnw.cmd -pl domain -am package
+java -cp domain\target\classes Main
+```
+
+On macOS or Linux, use `./mvnw` in place of `.\mvnw.cmd`.
+
+## Project instructions
+
+- Every endpoint that touches a resource must check ownership, not only role.
 
 ## Demo scenarios
 
@@ -251,9 +298,9 @@ java -cp out Main
 ## Assumptions and known limitations
 
 - `PartnerCategory` capacity, range, and speed values are the team's working assumptions and may need confirmation.
-- Menu totals use decimal arithmetic and are rounded to two decimal places; monetary values and fee calculations are represented as `double`.
+- Menu totals use decimal arithmetic and are rounded to two decimal places; the existing domain represents amounts and fees as `double`.
 - The demo and tests use a fake clock for predictable time. `SystemTimeProvider` is available for use with real system time.
-- Data is held in memory; there is no persistence.
+- The application-level snapshot is a compact demo persistence design, not a normalized production schema.
 
 ## Credits
 
@@ -278,7 +325,11 @@ npm run build
 npm run test
 ```
 
-Set `VITE_API_URL` to the compatible Spring Boot API base URL, for example `http://localhost:8080/api`. The API must be running for registration and data-backed screens to work; the Java console app in this repository does not provide these HTTP endpoints. The frontend derives its WebSocket URL from `VITE_API_URL`. Payment credentials stay on the backend.
+Set `VITE_API_URL` to the Spring Boot API base URL, for example
+`http://localhost:8080/api`. Cart, checkout, orders, partners, restaurants,
+admin, and order-tracking WebSocket endpoints are served by the Spring Boot
+backend. The Java console demo remains available independently and does not
+provide HTTP endpoints. Payment credentials are not used; payment is simulated.
 
 The development-only shared-component preview is at `/__dev/components`.
 

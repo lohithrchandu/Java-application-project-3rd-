@@ -12,7 +12,7 @@ import {
   StatusBadge,
   useToast,
 } from '../../shared/components';
-import { formatMoney } from '../../shared/lib/domain';
+import { formatDate, formatMoney } from '../../shared/lib/domain';
 import { useApiResource } from '../../shared/hooks/useApiResource';
 
 /** Restaurant area fetches the owner’s restaurants and their selected menu. */
@@ -23,6 +23,9 @@ export default function RestaurantPage() {
   const [menu, setMenu] = useState([]);
   const [menuLoading, setMenuLoading] = useState(false);
   const [menuError, setMenuError] = useState('');
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
   const [busy, setBusy] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const toast = useToast();
@@ -57,6 +60,24 @@ export default function RestaurantPage() {
   useEffect(() => {
     void loadMenu();
   }, [loadMenu]);
+
+  const loadOrders = useCallback(async () => {
+    if (!selectedId) return;
+    setOrdersLoading(true);
+    setOrdersError('');
+    try {
+      const allOrders = await api.restaurantOrders();
+      setOrders(allOrders.filter((order) => order.restaurantId === selectedId));
+    } catch (cause) {
+      setOrdersError(cause.message);
+    } finally {
+      setOrdersLoading(false);
+    }
+  }, [selectedId]);
+
+  useEffect(() => {
+    void loadOrders();
+  }, [loadOrders]);
 
   async function createRestaurant(input) {
     if (busy) return;
@@ -209,14 +230,12 @@ export default function RestaurantPage() {
             <Route index element={<Navigate to="overview" replace />} />
             <Route path="*" element={<Navigate to="/app/restaurant/overview" replace />} />
           </Routes>
-          <Card className="unavailable-panel">
-            <div>
-              <span className="eyebrow">Orders</span>
-              <h2>Incoming orders and order history are unavailable</h2>
-              <p className="muted">The backend does not currently expose a restaurant orders endpoint.</p>
-            </div>
-            <StatusBadge status="OFFLINE" />
-          </Card>
+          <RestaurantOrders
+            orders={orders}
+            loading={ordersLoading}
+            error={ordersError}
+            onRefresh={loadOrders}
+          />
           <DeleteDialog
             target={deleteTarget}
             busy={busy}
@@ -228,6 +247,33 @@ export default function RestaurantPage() {
     </section>
   );
 }
+
+function RestaurantOrders({ orders, loading, error, onRefresh }) {
+  return (
+    <section className="restaurant-orders">
+      <div className="section-heading">
+        <div><span className="eyebrow">Kitchen queue</span><h2>Recent orders</h2></div>
+        <Button variant="secondary" onClick={onRefresh}>Refresh orders</Button>
+      </div>
+      {error ? <p className="field-error" role="alert">{error}</p> : null}
+      {loading ? <Skeleton lines={2} /> : orders.length ? (
+        <div className="order-list">
+          {orders.map((order) => (
+            <Card className="restaurant-order" key={order.id}>
+              <div>
+                <h3>Order {order.number}</h3>
+                <p className="muted">{order.customerEmail} · {formatDate(order.placedAt)}</p>
+              </div>
+              <StatusBadge status={order.status} />
+              <strong>{formatMoney(order.total + order.fee)}</strong>
+            </Card>
+          ))}
+        </div>
+      ) : <Card className="empty-state"><h3>No orders for this restaurant</h3><p>Paid customer orders will appear here.</p></Card>}
+    </section>
+  );
+}
+
 function CreateRestaurant({ onCreate, busy }) {
   const [form, setForm] = useState({ name: '', x: '', y: '' });
   const [error, setError] = useState('');

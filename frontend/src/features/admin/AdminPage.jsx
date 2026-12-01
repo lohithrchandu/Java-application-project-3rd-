@@ -12,20 +12,26 @@ import {
   StatusBadge,
   useToast,
 } from '../../shared/components';
+import { formatMoney } from '../../shared/lib/domain';
 import { useApiResource } from '../../shared/hooks/useApiResource';
 
-/** Admin views remain limited to live overview, restaurant, and partner endpoints. */
+/** Admin views use live platform data and expose the domain strategy choices. */
 export default function AdminPage() {
   const loadAdminData = useCallback(async () => {
-    const [overview, restaurants, partners] = await Promise.all([
+    const [overview, restaurants, partners, customers, orders, payments, settings] = await Promise.all([
       api.adminOverview(),
       api.adminRestaurants(),
       api.partners(),
+      api.adminCustomers(),
+      api.adminOrders(),
+      api.adminPayments(),
+      api.adminSettings(),
     ]);
-    return { overview, restaurants, partners };
+    return { overview, restaurants, partners, customers, orders, payments, settings };
   }, []);
   const { data, setData, loading, error, reload } = useApiResource(loadAdminData);
   const [busyPartner, setBusyPartner] = useState('');
+  const [busyStrategy, setBusyStrategy] = useState('');
   const toast = useToast();
   const location = useLocation();
 
@@ -46,6 +52,24 @@ export default function AdminPage() {
     }
   }
 
+  async function updateStrategy(kind, strategy) {
+    if (busyStrategy) return;
+    setBusyStrategy(kind);
+    try {
+      if (kind === 'allocationStrategy') await api.allocationStrategy(strategy);
+      else await api.deliveryFeeStrategy(strategy);
+      setData((current) => ({
+        ...current,
+        settings: { ...current.settings, [kind]: strategy },
+      }));
+      toast('Delivery strategy updated.');
+    } catch (cause) {
+      toast(cause.message, 'error');
+    } finally {
+      setBusyStrategy('');
+    }
+  }
+
   if (loading) return <main className="page-content"><Skeleton lines={5} /></main>;
   if (error) return <main className="page-content"><ErrorState message={error} onRetry={reload} /></main>;
   if (!data) return null;
@@ -62,20 +86,16 @@ export default function AdminPage() {
         <Link aria-current={location.pathname.endsWith('/partners') ? 'page' : undefined} to="/app/admin/partners">Partners</Link>
       </nav>
       <Routes>
-        <Route path="overview" element={<AdminOverview data={data} onPartnerStatus={updatePartner} busyPartner={busyPartner} />} />
+        <Route path="overview" element={<AdminOverview data={data} onPartnerStatus={updatePartner} busyPartner={busyPartner} onStrategy={updateStrategy} busyStrategy={busyStrategy} />} />
         <Route path="restaurants" element={<AdminRestaurants restaurants={data.restaurants} />} />
         <Route path="partners" element={<AdminPartners partners={data.partners} onStatus={updatePartner} busyId={busyPartner} />} />
         <Route index element={<Navigate to="overview" replace />} />
         <Route path="*" element={<Navigate to="/app/admin/overview" replace />} />
       </Routes>
-      <div className="admin-unavailable">
-        <UnavailableTable title="Customer directory" />
-        <UnavailableTable title="Orders and payments" />
-      </div>
     </section>
   );
 }
-function AdminOverview({ data, onPartnerStatus, busyPartner }) {
+function AdminOverview({ data, onPartnerStatus, busyPartner, onStrategy, busyStrategy }) {
   return (
     <>
       <div className="admin-stats">
@@ -86,7 +106,68 @@ function AdminOverview({ data, onPartnerStatus, busyPartner }) {
       </div>
       <AdminRestaurants restaurants={data.restaurants} compact />
       <AdminPartners partners={data.partners} onStatus={onPartnerStatus} busyId={busyPartner} compact />
+      <AdminStrategies settings={data.settings} onChange={onStrategy} busy={busyStrategy} />
+      <AdminRecords customers={data.customers} orders={data.orders} payments={data.payments} />
     </>
+  );
+}
+
+function AdminStrategies({ settings, onChange, busy }) {
+  const allocationOptions = settings.allocationStrategies.split(',');
+  const feeOptions = settings.feeStrategies.split(',');
+  return (
+    <section className="admin-table-section">
+      <div className="section-heading">
+        <div><span className="eyebrow">Domain configuration</span><h2>Delivery strategies</h2></div>
+        <span className="field-note">Service area: {settings.locationCity}</span>
+      </div>
+      <div className="address-fields">
+        <FormField label="Partner allocation strategy">
+          {({ id }) => (
+            <select id={id} value={settings.allocationStrategy} disabled={Boolean(busy)} onChange={(event) => onChange('allocationStrategy', event.target.value)}>
+              {allocationOptions.map((option) => <option key={option} value={option}>{option.replaceAll('_', ' ')}</option>)}
+            </select>
+          )}
+        </FormField>
+        <FormField label="Delivery fee strategy">
+          {({ id }) => (
+            <select id={id} value={settings.feeStrategy} disabled={Boolean(busy)} onChange={(event) => onChange('feeStrategy', event.target.value)}>
+              {feeOptions.map((option) => <option key={option} value={option}>{option.replaceAll('_', ' ')}</option>)}
+            </select>
+          )}
+        </FormField>
+      </div>
+    </section>
+  );
+}
+
+function AdminRecords({ customers, orders, payments }) {
+  const customerColumns = [
+    { key: 'name', label: 'Customer' },
+    { key: 'email', label: 'Email' },
+  ];
+  const orderColumns = [
+    { key: 'number', label: 'Order' },
+    { key: 'customerEmail', label: 'Customer' },
+    { key: 'restaurantName', label: 'Restaurant' },
+    { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+    { key: 'amount', label: 'Amount', render: (row) => formatMoney(row.total + row.fee) },
+  ];
+  const paymentColumns = [
+    { key: 'orderNumber', label: 'Checkout' },
+    { key: 'status', label: 'Payment status' },
+    { key: 'amount', label: 'Amount', render: (row) => formatMoney(row.amount / 100) },
+    { key: 'failureDescription', label: 'Details', render: (row) => row.failureDescription || '—' },
+  ];
+  return (
+    <section className="admin-table-section">
+      <div className="section-heading"><h2>Customer directory</h2></div>
+      <DataTable columns={customerColumns} rows={customers} emptyMessage="No customer accounts yet." />
+      <div className="section-heading"><h2>Orders</h2></div>
+      <DataTable columns={orderColumns} rows={orders} emptyMessage="No orders yet." />
+      <div className="section-heading"><h2>Payment simulations</h2></div>
+      <DataTable columns={paymentColumns} rows={payments} emptyMessage="No checkout attempts yet." />
+    </section>
   );
 }
 
@@ -175,15 +256,3 @@ function Pagination({ page, pageCount, onChange, count }) {
   );
 }
 
-function UnavailableTable({ title }) {
-  return (
-    <Card className="unavailable-panel">
-      <div>
-        <span className="eyebrow">Unavailable</span>
-        <h2>{title}</h2>
-        <p className="muted">The backend does not provide a list endpoint for this data.</p>
-      </div>
-      <StatusBadge status="OFFLINE" />
-    </Card>
-  );
-}

@@ -1,4 +1,6 @@
 /out/
+target/
+/data/
 /lib/
 *.class
 *.pdf

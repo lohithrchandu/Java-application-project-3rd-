@@ -70,6 +70,21 @@ class OrderServiceTest {
     }
 
     @Test
+    void placeOrderWaitingForPartnerKeepsUnassignedOrderRegistered() {
+        FakeTimeProvider timeProvider = new FakeTimeProvider(PLACED_AT);
+        OrderService service = createService(
+                List.of(), timeProvider, new FlatRateFee());
+
+        Order order = service.placeOrderWaitingForPartner(
+                customer(), restaurant(), List.of("Noodles"), 250.0);
+
+        assertEquals("ORD-1", order.getId());
+        assertEquals(OrderStatus.PLACED, order.getStatus());
+        assertNull(order.getAssignedPartner());
+        assertSame(order, service.getOrder(order.getId()));
+    }
+
+    @Test
     void expectedDeliveryMinutesCanBeConfigured() {
         FakeTimeProvider timeProvider = new FakeTimeProvider(PLACED_AT);
         OrderService service = createService(

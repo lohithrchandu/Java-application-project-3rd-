@@ -181,6 +181,57 @@ public class OrderService {
         return order;
     }
 
+    /**
+     * Places an order and leaves it in {@code PLACED} if no partner is
+     * currently eligible. This is useful for API flows that must confirm a
+     * paid order even while partner assignment is pending.
+     *
+     * @param customer the customer placing the order
+     * @param restaurant the restaurant preparing the order
+     * @param items the items ordered
+     * @param totalAmount the order total
+     * @return the registered order, assigned or waiting for a partner
+     */
+    public Order placeOrderWaitingForPartner(
+            Customer customer,
+            Restaurant restaurant,
+            List<String> items,
+            double totalAmount) {
+        int orderNumber = nextOrderNumber;
+        try {
+            return placeOrder(customer, restaurant, items, totalAmount);
+        } catch (NoPartnerAvailableException exception) {
+            return findOrder("ORD-" + orderNumber);
+        }
+    }
+
+    /**
+     * Restores a previously persisted order without applying a new lifecycle
+     * transition or allocating another partner.
+     *
+     * @param order the order to restore
+     * @throws IllegalArgumentException if the id is already registered
+     */
+    public void restoreOrder(Order order) {
+        Objects.requireNonNull(order, "order cannot be null");
+        if (orders.putIfAbsent(order.getId(), order) != null) {
+            throw new IllegalArgumentException(
+                    "Order id is already registered: " + order.getId());
+        }
+        String prefix = "ORD-";
+        if (order.getId().startsWith(prefix)) {
+            try {
+                nextOrderNumber = Math.max(nextOrderNumber,
+                        Integer.parseInt(order.getId().substring(prefix.length()))
+                                + 1);
+            } catch (NumberFormatException exception) {
+                throw new IllegalArgumentException(
+                        "Invalid restored order id: " + order.getId(),
+                        exception);
+            }
+        }
+    }
+
     private List<String> validateAndCopyItems(
             Customer customer, Restaurant restaurant, List<String> items) {
         Objects.requireNonNull(customer, "customer cannot be null");
@@ -400,6 +451,16 @@ public class OrderService {
             }
         }
         return Collections.unmodifiableList(matchingOrders);
+    }
+
+    /**
+     * Gets an unmodifiable snapshot of every registered order.
+     *
+     * @return an unmodifiable snapshot
+     */
+    public List<Order> getAllOrders() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(orders.values()));
     }
 
     /**

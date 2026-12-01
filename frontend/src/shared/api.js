@@ -31,7 +31,7 @@ export async function request(path, options = {}) {
     const details = Array.isArray(payload?.details) ? ` ${payload.details.join(' ')}` : '';
     const message = typeof payload === 'string'
       ? payload
-      : `${payload.error || payload.message || 'Something went wrong.'}${details}`;
+      : `${payload.message || payload.error || 'Something went wrong.'}${details}`;
     const error = new Error(message);
     error.status = response.status;
     throw error;
@@ -47,6 +47,7 @@ export const api = {
   ),
   restaurants: () => request('/restaurants'),
   mine: () => request('/restaurants/mine'),
+  restaurantOrders: () => request('/restaurants/mine/orders'),
   menu: (id) => request(`/restaurants/${id}/menu`),
   createRestaurant: (data) => request('/restaurants', { method: 'POST', body: JSON.stringify(data) }),
   updateRestaurant: (id, data) => request(`/restaurants/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -64,9 +65,7 @@ export const api = {
   }),
   removeCart: (id) => request(`/cart/items/${id}`, { method: 'DELETE' }),
   checkout: () => request('/checkout', { method: 'POST' }),
-  verifyPayment: (data) => request('/payments/verify', { method: 'POST', body: JSON.stringify(data) }),
   simulatePayment: (data) => request('/payments/simulate', { method: 'POST', body: JSON.stringify(data) }),
-  paymentFailure: (data) => request('/payments/failure', { method: 'POST', body: JSON.stringify(data) }),
   paymentRecords: (orderId) => request(`/orders/${orderId}/payment`),
   orders: () => request('/orders'),
   cancelOrder: (id) => request(`/orders/${id}/cancel`, { method: 'POST' }),
@@ -87,10 +86,26 @@ export const api = {
     method: 'PATCH',
     body: JSON.stringify({ status }),
   }),
+  partnerOrderStatus: (orderId, status) => request(`/partners/me/orders/${orderId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  }),
   adminStatus: (id, status) => request(`/admin/partners/${id}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ status }),
   }),
   adminRestaurants: () => request('/admin/restaurants'),
+  adminCustomers: () => request('/admin/customers'),
+  adminOrders: () => request('/admin/orders'),
+  adminPayments: () => request('/admin/payments'),
+  adminSettings: () => request('/admin/settings'),
   adminOverview: () => request('/admin/overview'),
+  allocationStrategy: (strategy) => request('/admin/allocation-strategy', {
+    method: 'PUT',
+    body: JSON.stringify({ strategy }),
+  }),
+  deliveryFeeStrategy: (strategy) => request('/admin/delivery-fee-strategy', {
+    method: 'PUT',
+    body: JSON.stringify({ strategy }),
+  }),
 };

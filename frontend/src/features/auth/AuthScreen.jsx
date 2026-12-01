@@ -69,10 +69,10 @@ export default function AuthScreen({ onAuthenticated, message = '' }) {
 
   return (
     <main className="auth-page">
-      <section className="auth-art" aria-label="Gather introduction">
-        <a className="auth-brand" href="/login" aria-label="Gather home">
-          <span className="brand-mark" aria-hidden="true">g</span>
-          <span>gather</span>
+      <section className="auth-art" aria-label="Mavio introduction">
+        <a className="auth-brand" href="/login" aria-label="Mavio home">
+          <span className="brand-mark" aria-hidden="true">m</span>
+          <span>mavio</span>
         </a>
         <div className="auth-art-copy">
           <span className="eyebrow">Good food, good mood</span>
@@ -85,7 +85,7 @@ export default function AuthScreen({ onAuthenticated, message = '' }) {
 
       <section className="auth-panel">
         <div className="auth-panel-top">
-          <a className="mobile-brand" href="/login"><span className="brand-mark">g</span> gather</a>
+          <a className="mobile-brand" href="/login"><span className="brand-mark">m</span> mavio</a>
           <span className="secure-label">Secure sign in</span>
         </div>
         <div className="auth-form-wrap">
@@ -173,7 +173,7 @@ export default function AuthScreen({ onAuthenticated, message = '' }) {
             </button>
           </div>
         </div>
-        <span className="auth-copyright">Gather · Food, thoughtfully delivered</span>
+        <span className="auth-copyright">Mavio · Food, thoughtfully delivered</span>
       </section>
     </main>
   );

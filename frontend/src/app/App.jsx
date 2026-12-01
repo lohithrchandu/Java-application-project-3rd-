@@ -56,9 +56,9 @@ function RouteContent({ session, setSession }) {
   }, [navigate, setSession, toast]);
 
   useEffect(() => {
-    if (location.pathname.startsWith('/login')) document.title = 'Sign in · Gather';
-    else if (location.pathname.startsWith('/app')) document.title = 'Gather · Food delivery';
-    else document.title = import.meta.env.DEV ? 'Gather · Component preview' : 'Gather · Food delivery';
+    if (location.pathname.startsWith('/login')) document.title = 'Sign in · Mavio';
+    else if (location.pathname.startsWith('/app')) document.title = 'Mavio · Food delivery';
+    else document.title = import.meta.env.DEV ? 'Mavio · Component preview' : 'Mavio · Food delivery';
   }, [location.pathname]);
 
   function authenticate(value) {
