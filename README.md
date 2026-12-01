@@ -336,3 +336,7 @@ The development-only shared-component preview is at `/__dev/components`.
 Feature pages pass API data down to shared components as props and handle user actions through callbacks. Shared toast state uses context; `useApiResource` manages API requests and `useOrderTracking` owns WebSocket subscriptions and cleanup. Status labels and INR/date formatting are centralized in `shared/lib/domain.js`.
 
 Restaurant order queues/history, partner order-progress actions, and admin customer/order/payment lists are not exposed by the current API. The frontend marks those features unavailable rather than showing fabricated records. The cart API cannot decrement an item without removing the whole line.
+Contributors of this project are 
+Lohith R
+Huda Shareef I
+Laxmi Manvi
